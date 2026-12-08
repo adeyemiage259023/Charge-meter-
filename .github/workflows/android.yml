@@ -38,7 +38,7 @@ jobs:
           fi
           PROJECT_DIR="${APP_GRADLE%/app/build.gradle}"
           cp -R "$PROJECT_DIR/." "$GITHUB_WORKSPACE/"
-
+sed -i 's/dp(2.5f)/dp(2)/g' app/src/main/java/com/rockdocking/chargemeter/MainActivity.java
       - name: Build APK
         run: gradle assembleDebug
 
