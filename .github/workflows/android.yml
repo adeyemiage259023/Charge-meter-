@@ -1,0 +1,50 @@
+
+name: Build ChargeMeter APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ChargeMeter-Ready-to-Extract-1.zip"
+      - ".github/workflows/android.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Extract Android project
+        run: |
+          mkdir -p /tmp/chargemeter
+          unzip -q ChargeMeter-Ready-to-Extract-1.zip -d /tmp/chargemeter
+          APP_GRADLE=$(find /tmp/chargemeter -type f -path '*/app/build.gradle' -print -quit)
+          if [ -z "$APP_GRADLE" ]; then
+            echo "Could not find app/build.gradle"
+            exit 1
+          fi
+          PROJECT_DIR="${APP_GRADLE%/app/build.gradle}"
+          cp -R "$PROJECT_DIR/." "$GITHUB_WORKSPACE/"
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChargeMeter-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          
